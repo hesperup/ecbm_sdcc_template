@@ -1,116 +1,53 @@
- #include "ecbm_core.h" 
+#include "ecbm_core.h"
+#include "oled.h"
 
+/*------------------------------------OLED接线定义------------------------------------
+12864 OLED(SSD1306) 软件SPI四线接法,改接线只改这五个宏:
+    OLED引脚    功能       单片机引脚(本板QX-MINI51, STC8H2KxxU)
+    VCC        电源       VCC(板载3V3或5V,看屏的耐压)
+    GND        地         GND
+    D0         SCK时钟    P0.7
+    D1         MOSI数据   P0.6
+    RES        复位       P0.5
+    DC         命令/数据  P2.0
+    CS         片选       P2.1
+------------------------------------------------------------------------------------*/
+#define OLED_PIN_SCK   D07   //OLED D0  -> P0.7
+#define OLED_PIN_MOSI  D06   //OLED D1  -> P0.6
+#define OLED_PIN_RES   D05   //OLED RES -> P0.5
+#define OLED_PIN_DC    D20   //OLED DC  -> P2.0
+#define OLED_PIN_CS    D21   //OLED CS  -> P2.1
 
-#if defined(SDCC) || defined(__SDCC)
+oled_def oled;   //OLED器件信息包。
 
- void nvic_timer0_function(void) __interrupt (1); 
- 
- void nvic_uart1_function(void) __interrupt (4);
-
-#endif
-
-  u16 j;
-  u16 m;
-  u16 n;
-  u16 t;
-  u32 count;
-  u16 i;
-  u8 num,a;
-
-  u8 TxStr[3] = {0};
-  u8 dat[2] ={'1','B'};
-void main(void){  
-    count = 0;  
-    i=0;
+/*-------------------------------------------------------
+在 (x,y) 处显示一串字符。y是页号,每页8行像素,12864共8页。
+oled_char/oled_set_pos都是单字节写,库内部的CS控制只覆盖oled_init/
+oled_fill/oled_windows,所以单字节写之前必须自己把CS拉低,写完拉高。
+(为了省ROM,本项目不用oled_printf,它会拉进vsprintf/float几千字节。)
+-------------------------------------------------------*/
+void oled_str(oled_def * dev,u8 x,u8 y,char * s){
+    while(*s){
+        oled_char(dev,x,y,*s++);
+        x+=6;
+    }
+}
+void oled_show_demo(void){
+    gpio_out(OLED_PIN_CS,0);                        //拉低片选,开始一次传输。
+    oled_str(&oled,0,0,"ECBM 12864 OLED");
+    oled_str(&oled,0,1,"STC8H2K SOFT SPI");
+    oled_str(&oled,0,3,"D0=SCK:P07 D1:P06");
+    oled_str(&oled,0,4,"RES:P05 DC:P20 CS:P21");
+    oled_str(&oled,0,5,"409902649@QQ.COM");
+    gpio_out(OLED_PIN_CS,1);                        //拉高片选,结束传输。
+}
+void main(void){
     system_init();
-    
-    timer_init();
-    timer_set_timer_mode(0,30000);
-    timer_start(0);
-    // P1 = 0x00; 
-    uart_init();
-    eeprom_init();
-    for( j=100;j>0;j--)
-    {
-      P36^=1;      
-      delay_us(500);   
-    }
-    uart_string(1,"Hello World");
- 
-    delay_ms(100);   
-
-    uart_char(1,'7');
-    uart_char(1,'8');
-    uart_char(1,'9');
-
-    eeprom_erase(0);
-    delay_ms(200);   
-    eeprom_write(1,dat[0]);
-    delay_ms(200);   
-    u8 fval = eeprom_read(1);     //从地址0x2001读取一个字节
-    TxStr[0] = fval;  
-    uart_char(1,fval);
-    uart_char(1,TxStr[0]);
-    delay_ms(200);   
-    eeprom_write(2,dat[1]);
-    delay_ms(200);   
-    u8 fTval = eeprom_read(2);     //从地址0x2001读取一个字节
-    TxStr[1] = fTval;
-
-    delay_ms(200);   
-    //todo need to fix 重新读取后不知为何变成B
-    uart_char(1,eeprom_read(1));    //从地址0x2001读取一个字节
-    uart_char(1,fval);
-    uart_char(1,TxStr[0]);
-    uart_char(1,fTval);
-    uart_char(1,TxStr[1]);
-    uart_string(1,TxStr);
-    // delay_ms(500);   
-    // TxStr[1] = eeprom_read(0x2002);
-    // uart_char(1,TxStr[1]);
-    // uart_string(1,TxStr);
-    // SectorErase(0x2000);    //擦除第一扇区
-    // byte_write(0x2001,dat[0]);   //在地址为0x2001的内存写入一个字节
-    // byte_write(0x2002,dat[1]);   //在地址为0x2002的内存写入一个字节
-    // delay_ms(200);       //延时1s
-    // TxStr[0] = byte_read(0x2001);     //从地址0x2001读取一个字节
-    // TxStr[1] = byte_read(0x2002);
-    // uart_string(1,TxStr);
-
-    uart_string(1,"fuckyou");
-    // uart_string(1,fval);
-   
-    eeprom_erase(0);
-
-    eeprom_write(1,dat[1]);
-
-    delay_ms(200);   
-
-    u8 sval=eeprom_read(1);
-
-    uart_char(1,sval);
-
-    // uart_char(1,0);
+    //---------------------OLED初始化(软件SPI,128x64,显示模式4)---------------------//
+    oled_set_soft_spi(&oled,OLED_PIN_SCK,OLED_PIN_MOSI,OLED_PIN_DC,OLED_PIN_RES,OLED_PIN_CS);
+    oled_init       (&oled,128,64,0,0,4);   //长128,高64,X/Y偏移0,显示模式4。
+    oled_show_demo();                       //显示一帧静态画面。
+    //--------------------------------------------------------------------------//
     while(1){
-
     }
-}
-
-
- void timer0_it_callback(void){
-  
-  if (count-- == 0) 
-  {
-    count = 333; 
-    P1 = ~P1; 
-  } 
-} 
-
-void uart1_receive_callback(void){
-    P36^=1;  
-    uart_char(1,SBUF);
-}
-
-void uart1_send_callback(void){
-    P36^=1; 
 }

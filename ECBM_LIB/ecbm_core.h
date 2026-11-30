@@ -40,7 +40,7 @@
 #define ECBM_POWER_LIB_EN (0)
 
 
-#define ECBM_UART_LIB_EN (1)
+#define ECBM_UART_LIB_EN (0)
 
 
 
@@ -51,10 +51,10 @@
 #define ECBM_EXTI_LIB_EN (0)
 
 
-#define ECBM_TIMER_LIB_EN (1)
+#define ECBM_TIMER_LIB_EN (0)
 
 
-#define ECBM_EEPROM_LIB_EN (1)
+#define ECBM_EEPROM_LIB_EN (0)
 
 
 #define ECBM_SPI_LIB_EN (0)
@@ -99,7 +99,7 @@
 
 
 
-#define ECBM_PRINTF_EN (1)
+#define ECBM_PRINTF_EN (0)
 
 
 
@@ -107,7 +107,7 @@
 
 
 
-#define ECBM_SOFTSPI_LIB_EN (0)
+#define ECBM_SOFTSPI_LIB_EN (1)
 
 
 
@@ -142,7 +142,7 @@
 #ifndef __SDCC
 #include "intrins.h"
 #endif
-#include "STDARG.H"
+#include "stdarg.h"
 #if (ECBM_PRINTF_EN)
 #include "stdio.h"
 #endif

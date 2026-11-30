@@ -217,6 +217,11 @@ u8 code ecbm_pin_mask_gcu8a[]={0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80};
             #endif
         }
     }
+
+#else
+    //STC89C52RC这类经典8051没有P0M0/P0M1等IO模式寄存器,准双向口默认
+    //就能推挽驱动,gpio_mode做成空操作保持接口兼容。
+    void gpio_mode(u8 pin,u8 mode){(void)pin;(void)mode;}
 #endif
 #if (ECBM_GPIO_MODE_EX_EN)
     void gpio_mode_ex(u8 port,u8 pin,u8 mode){

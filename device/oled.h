@@ -112,21 +112,29 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //<i>可以把一些代码优化掉节省空间。
 //<q>显示模式测试代码
 //<i>该函数oled_display_mode_test只是在不明白当前OLED屏工作状态时使用。测试过之后就可以优化掉了。
-#define OLED_DISPLAY_MODE_EN 1
+#define OLED_DISPLAY_MODE_EN 0
 //<q>oled_printf函数
 //<i>当你使用OLED仅仅是用于调试的时候，可以使用oled_printf函数。如果OLED只是UI库的一个组件，可以优化掉所有关于OLED库中显示字符的代码，转而去用UI库的显示代码。
-#define OLED_PRINTF_EN 1
+#define OLED_PRINTF_EN 0
 //</h>
 //<h>通信协议设置
 //<i>通过使能/失能一些通信协议来减小OLED库的体积。
 //硬件IIC
 #define OLED_HARD_IIC_EN    0
 //<q>软件IIC
-#define OLED_SOFT_IIC_EN    1
+#define OLED_SOFT_IIC_EN    0
 //硬件SPI
 #define OLED_HARD_SPI_EN    0
 //<q>软件SPI
 #define OLED_SOFT_SPI_EN    1
+//</h>
+//<h>可选功能裁剪(2026-11-30为STC89C52RC的8K ROM做的裁剪)
+//<q>oled_auto_init字符串解析初始化
+//<i>依赖ECBM_STRING_EN和一个描述字符串,占2.4KB以上。用显式的oled_set_soft_spi+oled_init时可关。
+#define OLED_AUTO_INIT_EN    0
+//<q>显存窗口机制(oled_set_windows/oled_set_buf/oled_windows)
+//<i>用oled_char直写裸屏时用不到,关掉省1.3KB。需要显存缓冲显示时打开。
+#define OLED_WINDOWS_EN      0
 //</h>
 //<<< end of configuration section >>>
 //-----------------以上是图形设置界面，可在Configuration Wizard界面设置-----------------
@@ -615,6 +623,7 @@ extern void oled_fill(oled_def * dev,u8 dat);
 创建日期：2021-04-16
 修改记录：
 -------------------------------------------------------*/
+#if OLED_WINDOWS_EN
 extern void oled_set_windows(oled_def * dev,u8 w,u8 h,u8 x,u8 y);
 /*-------------------------------------------------------
 函数名：oled_set_buf
@@ -649,6 +658,7 @@ extern void oled_set_buf(oled_def * dev,u8 w,u8 h,u8 x,u8 y,u8 xdata * buf);
 2021-04-16：改名为oled_windows。默认建立窗口。
 -------------------------------------------------------*/
 extern void oled_windows(oled_def * dev);
+#endif
 /*-------------------------------------------------------
 函数名：oled_init
 描  述：OLED初始化函数。
@@ -670,6 +680,10 @@ extern void oled_init(oled_def * dev,u8 w,u8 h,u8 xoffset,u8 yoffset,u8 mode);
 /*-------------------------------------------------------
 函数名：oled_auto_init
 描  述：OLED自动初始化函数，只需要描述一下硬件连接就行了。
+说  明：2026-11-30为STC8H(ROM 8K)项目禁用:该函数依赖ecbm_core的str_*解析
+函数(需开ECBM_STRING_EN),会额外吃掉2KB以上ROM,且本项目用显式的
+oled_set_soft_spi+oled_init更直观。需要时把OLED_AUTO_INIT_EN改成1,
+并打开ECBM_STRING_EN。
 输  入：
     dev     OLED器件的信息包。
     str     描述硬件设置的字符串。
@@ -681,7 +695,9 @@ extern void oled_init(oled_def * dev,u8 w,u8 h,u8 xoffset,u8 yoffset,u8 mode);
 修改记录：
 2020-03-07:修复GND引脚不能正确读取的BUG。
 -------------------------------------------------------*/
+#if OLED_AUTO_INIT_EN
 extern void oled_auto_init(oled_def * dev,char * str);
+#endif
 /*程序区折叠专用***********************调试测试模块*********/#if OLED_DISPLAY_MODE_EN
 extern u8 code oled_display_mode_test_buf[];//测试专用字模。仅在测试的时候才定义。
 extern u8 code x_start[];//测试专用字模。仅在测试的时候才定义。
@@ -727,6 +743,7 @@ extern void oled_display_y_test(oled_def * dev);
 -------------------------------------------------------*/
 extern void oled_display_x_test(oled_def * dev,u8 x_offset);
 /*程序区折叠专用************************************************************/#endif
+extern void oled_char(oled_def * dev,u8 x,u8 y,char ch);
 /*程序区折叠专用************************printf模块***************/#if OLED_PRINTF_EN
 #include "stdio.h"
 extern unsigned char code F6x8[];//6x8的字模，当选用printf功能的时候，需要定义。
@@ -745,7 +762,6 @@ extern unsigned char code F6x8[];//6x8的字模，当选用printf功能的时候
 创建日期：2019-10-23
 修改记录：
 -------------------------------------------------------*/
-extern void oled_char(oled_def * dev,u8 x,u8 y,char ch);
 /*-------------------------------------------------------
 函数名：oled_printf
 描  述：格式化显示字符串函数，用于裸屏显示。

@@ -36,7 +36,11 @@
 
 #define ECBM_GPIO_UPPULL_EX_EN (0)
 
+#if ECBM_MCU_89C52
+#define ECBM_GPIO_MODE_EN (0)
+#else
 #define ECBM_GPIO_MODE_EN (1)
+#endif
 
 #define ECBM_GPIO_MODE_EX_EN (0)
 

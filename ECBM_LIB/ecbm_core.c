@@ -157,7 +157,9 @@ void system_init(void){
         (*((u8  volatile xdata *)i_u16))=0;
     }
     #endif
-    EX_SFR_ENABLE;
+    #if (!ECBM_MCU_89C52)
+    EX_SFR_ENABLE;                //STC8系列的扩展SFR使能,STC89C52上没有这个寄存器,跳过。
+    #endif
 
     #if ((ECBM_UART_LIB_EN)&&(ECBM_AUTO_DOWNLOAD_EN))
         auto_download_en_gb=1;

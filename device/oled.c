@@ -379,6 +379,7 @@ void oled_fill(oled_def * dev,u8 dat){//刷满SSD1306的RAM，即128*8字节
         }
     }
 }
+#if OLED_WINDOWS_EN
 /*-------------------------------------------------------
 OLED设置窗口函数，OLED的物理面板显示的就是这部分。
 -------------------------------------------------------*/
@@ -469,6 +470,8 @@ void oled_windows(oled_def * dev){
         }
     }
 }
+#endif
+
 /*-------------------------------------------------------
 OLED初始化函数。
 -------------------------------------------------------*/
@@ -519,6 +522,7 @@ void oled_init(oled_def * dev,u8 oled_w,u8 oled_h,u8 oled_x_offset,u8 oled_y_off
         gpio_out(dev->cs_pin,1);
     }
 } 
+#if OLED_AUTO_INIT_EN
 /*-------------------------------------------------------
 OLED自动初始化函数
 -------------------------------------------------------*/
@@ -614,7 +618,7 @@ void oled_auto_init(oled_def * dev,char * str){
         }else{
             soft_spi_id:_nop_();
 #if (OLED_SOFT_SPI_EN)
-			uart_printf(1,"SOFT_SPI\r\n");
+			//uart_printf(1,"SOFT_SPI\r\n");   //为避免拉入printf大块代码,调试用,默认注释掉。
             oled_set_soft_spi(dev,scl,sda,dc,rst,cs);
 #endif
         }
@@ -622,6 +626,8 @@ void oled_auto_init(oled_def * dev,char * str){
     oled_init(dev,w,h,x,y,mode);
 	oled_set_windows(dev,w,h,0,0);
 }
+#endif
+
 #if OLED_DISPLAY_MODE_EN
 u8 code oled_display_mode_test_buf[]={
 0x00,0x3E,0x41,0x41,0x41,0x3E,0x00,0x00,/*"0"*/0xFF,0xFE,0xFC,0xF8,0xF0,0xE0,0xC0,0x80,
@@ -692,7 +698,8 @@ void oled_display_x_test(oled_def * dev,u8 x_offset){
     }
 }
 #endif
-#if (OLED_PRINTF_EN)
+/*F6x8字模和oled_char无条件保留:oled_char不依赖printf,是裸屏显示的基础功能。
+oled_printf由双重开关控制(OLED_PRINTF_EN和ECBM_PRINTF_EN都要开才编译)。*/
 unsigned char code F6x8[]={
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,// sp
 0x00, 0x00, 0x00, 0x2f, 0x00, 0x00,// !
@@ -802,9 +809,9 @@ void oled_char(oled_def * dev,u8 x,u8 y,char ch){
 /*-------------------------------------------------------
 格式化显示字符串函数，用于裸屏显示。
 -------------------------------------------------------*/
-#if (ECBM_PRINTF_EN)
+#if (OLED_PRINTF_EN && ECBM_PRINTF_EN)
 void oled_printf(oled_def * dev,u8 x,u8 y,char * str,...){
-    char xdata buf[32];
+    static char xdata buf[32];
     u8 len,i,x0,y0;
     va_list vp;
     va_start(vp, str);
@@ -826,5 +833,4 @@ void oled_printf(oled_def * dev,u8 x,u8 y,char * str,...){
         x0+=6;
     }
 }
-#endif 
 #endif 

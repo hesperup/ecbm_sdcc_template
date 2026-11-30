@@ -23,7 +23,7 @@
 
 #define ECBM_UART_TX_MODE (1)
 
-#define ECBM_UART_PRINTF_EN (1)
+#define ECBM_UART_PRINTF_EN (0)
 
 
 #define ECBM_UART_PRINTF_BUF_MAX (64)
