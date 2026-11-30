@@ -66,6 +66,10 @@ u8 code ecbm_pin_mask_gcu8a[]={0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80};
             }
         }
     }
+#else
+    //STC89C52RC没有P0PU这类内部上拉使能寄存器(准双向口自带弱上拉,
+    //且QX-MINI51的P0各脚已有10K外部上拉),软IIC直接可用,空操作保持接口兼容。
+    void gpio_uppull(u8 pin,u8 en){(void)pin;(void)en;}
 #endif
 #if (ECBM_GPIO_UPPULL_EX_EN)
     void gpio_uppull_ex(u8 port,u8 pin,u8 en){
