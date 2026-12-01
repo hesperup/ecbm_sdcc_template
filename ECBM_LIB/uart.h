@@ -21,9 +21,9 @@
 #define UART4_PIN_P52_P53 (0x04)
 
 
-#define ECBM_UART_TX_MODE (1)
+#define ECBM_UART_TX_MODE (0)
 
-#define ECBM_UART_PRINTF_EN (1)
+#define ECBM_UART_PRINTF_EN (0)
 
 
 #define ECBM_UART_PRINTF_BUF_MAX (64)
@@ -54,7 +54,7 @@
 #define ECBM_UART1_AUXR_CONFIG (0x00)
 
 
-#define ECBM_UART1_IO (0x00)
+#define ECBM_UART1_IO (0x40)
 
 
 #define ECBM_UART1_PARITY (0)

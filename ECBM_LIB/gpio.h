@@ -30,13 +30,17 @@
 
 #define ECBM_GPIO_WRITE_EN (0)
 
-#define ECBM_GPIO_READ_EN (1)
+#define ECBM_GPIO_READ_EN (0)
 
 #define ECBM_GPIO_UPPULL_EN (1)
 
 #define ECBM_GPIO_UPPULL_EX_EN (0)
 
+#if ECBM_MCU_89C52
+#define ECBM_GPIO_MODE_EN (0)
+#else
 #define ECBM_GPIO_MODE_EN (1)
+#endif
 
 #define ECBM_GPIO_MODE_EX_EN (0)
 
@@ -46,9 +50,9 @@
 
 #define ECBM_GPIO_OUT_EN (1)
 
-#define ECBM_GPIO_IN_EN (1)
+#define ECBM_GPIO_IN_EN (0)
 
-#define ECBM_GPIO_TOGGLE_EN (1)
+#define ECBM_GPIO_TOGGLE_EN (0)
 
 #define ECBM_GPIO_TOGGLE_FAST_EN (1)
 

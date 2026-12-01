@@ -51,10 +51,10 @@
 #define ECBM_EXTI_LIB_EN (0)
 
 
-#define ECBM_TIMER_LIB_EN (1)
+#define ECBM_TIMER_LIB_EN (0)
 
 
-#define ECBM_EEPROM_LIB_EN (1)
+#define ECBM_EEPROM_LIB_EN (0)
 
 
 #define ECBM_SPI_LIB_EN (0)
@@ -99,7 +99,7 @@
 
 
 
-#define ECBM_PRINTF_EN (1)
+#define ECBM_PRINTF_EN (0)
 
 
 
@@ -107,7 +107,13 @@
 
 
 
-#define ECBM_SOFTSPI_LIB_EN (0)
+#define ECBM_SOFTSPI_LIB_EN (1)
+
+
+/* ECBM_SOFT_SPI_DEV_API_EN: 是否编译soft_spi的soft_spi_def结构体API
+   (soft_spi_init/soft_spi_set_pin)。OLED等使用方都走linkage版,用不到,
+   关掉省约600字节(8K ROM必需)。 */
+#define ECBM_SOFT_SPI_DEV_API_EN (0)
 
 
 
@@ -142,7 +148,7 @@
 #ifndef __SDCC
 #include "intrins.h"
 #endif
-#include "STDARG.H"
+#include "stdarg.h"
 #if (ECBM_PRINTF_EN)
 #include "stdio.h"
 #endif

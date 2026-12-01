@@ -13,6 +13,9 @@
 /tools
 *.bak
 *.bak_comments
+# 调试截图(屏幕照片/排障素材),不入库
+/*.png
+/shot*.png
 # eide template
 *.ept
 *.eide-template

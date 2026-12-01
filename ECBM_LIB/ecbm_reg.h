@@ -90,6 +90,15 @@ extern void _nop_(void);
 //<0x520504=>STC8C2K64S4_ALL
 #define ECBM_MCU (0x4805C4)
 
+//ECBM_MCU_89C52宏:本项目实际芯片是STC89C52RC(经典8051,8K ROM,没有
+//P0M0/P0M1这类IO模式寄存器,也没有P_SW2/IAP_CONTR等STC8扩展SFR)。
+//因为ecbm_reg.h目前只带STC8的寄存器映射,在89C52上:
+//  1) gpio_mode()整段关闭(ECBM_GPIO_MODE_EN=0),89C52准双向口默认就能推挽;
+//  2) EX_SFR_ENABLE/system_check之类STC8专属操作全部跳过;
+//  3) ECBM_MCU这里随便填个STC8档位没关系——被上面(1)(2)隔离后,
+//     只有ECBM_MCU_ROM_SIZE影响MCUID/BGV地址,OLED项目里用不到。
+#define ECBM_MCU_89C52 (1)
+
 //<o>ROM选择
 //<i>选择单片机的flash容量大小，主要影响唯一ID的读取。
 //<8=>08 

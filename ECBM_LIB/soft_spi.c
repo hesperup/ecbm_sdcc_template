@@ -12,6 +12,12 @@ u8 xdata soft_spi_index_gxu8=0;
 u8 xdata soft_spi_max_gxu8=0;
 
 
+/*------------------------------------未用的结构体API裁剪(2026-11-30)--------------
+OLED等使用方都走linkage版(soft_spi_init_linkage/soft_spi_set_pin_linkage),
+从不使用soft_spi_def的init/set_pin。STC89C52RC 8K ROM下整段关掉,省约600字节。
+需要时把ECBM_SOFT_SPI_DEV_API_EN改成1(并在调用处定义soft_spi_def变量)。
+------------------------------------------------------------------------------*/
+#if (ECBM_SOFT_SPI_DEV_API_EN)
 void soft_spi_set_pin(soft_spi_def * dev){
     if(soft_spi_index_gxu8!=dev->dev_id){
         soft_spi_def_clk_port_gdu8 =io2port(dev->clk_pin);
@@ -47,6 +53,8 @@ void soft_spi_init(soft_spi_def * dev,u8 clk,u8 mosi,u8 miso,u8 mode){
     dev->dev_id=++soft_spi_max_gxu8;
     soft_spi_set_pin(dev);
 }
+
+#endif
 
 void soft_spi_set_pin_linkage(u8 id,u8 clk,u8 mosi,u8 miso,u8 mode){
     if(soft_spi_index_gxu8!=id){
